@@ -415,7 +415,7 @@ TEXTOS = {
         'You are using the portable version: download the new one from its page on GitHub.',
     'Descárgala desde su página en GitHub.': 'Download it from its page on GitHub.',
     'Descargando la versión {version}…': 'Downloading version {version}…',
-    'Comprobando la huella SHA-256 mientras se descarga.': 'Checking the SHA-256 fingerprint while it downloads.',
+    'Comprobando la huella SHA-256 y la firma.': 'Checking the SHA-256 fingerprint and the signature.',
     '{porcentaje} % · {hecho:.1f} de {total:.1f} MB': '{porcentaje} % · {hecho:.1f} of {total:.1f} MB',
     'Instalando la versión {version}…': 'Installing version {version}…',
     'La app se cierra ahora y se volverá a abrir sola en unos segundos.':
@@ -434,6 +434,10 @@ TEXTOS = {
         'Could not connect to GitHub. Check your internet connection.',
     'La actualización no tiene una huella SHA-256 con la que comprobarla.':
         'The update has no SHA-256 fingerprint to check it with.',
+    'La actualización no está firmada: no se ha descargado.':
+        'The update is not signed: it has not been downloaded.',
+    'La firma de la descarga no es válida: no se ha instalado nada.':
+        'The download’s signature is not valid: nothing has been installed.',
     'La actualización es demasiado grande: no se ha descargado.': 'The update is too large: it has not been downloaded.',
     'La descarga se ha interrumpido. Comprueba la conexión a internet.':
         'The download was interrupted. Check your internet connection.',

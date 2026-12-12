@@ -170,7 +170,7 @@ class Modelo(unittest.TestCase):
         self.assertRegex(modelo.SHA256, r'^[0-9a-f]{64}$')
         self.assertGreater(modelo.TAMANO, 50_000_000)
         self.assertTrue(modelo.URL.startswith(
-            'https://github.com/subtitulos-castellano/bajar-subtitulos-esp-app/releases/download/'))
+            'https://github.com/danimagan/bajar-subtitulos-esp-app/releases/download/'))
 
 
 class OpcionesDelModo(unittest.TestCase):

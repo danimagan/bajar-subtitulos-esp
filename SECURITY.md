@@ -1,13 +1,13 @@
 # Política de seguridad
 
 > **English:** please report security issues privately through GitHub's
-> [private vulnerability reporting](https://github.com/subtitulos-castellano/bajar-subtitulos-esp/security/advisories/new),
+> [private vulnerability reporting](https://github.com/danimagan/bajar-subtitulos-esp/security/advisories/new),
 > not in a public issue. Only the latest release is supported.
 
 ## Versiones con soporte
 
 Solo se corrige la última versión publicada en
-[Releases](https://github.com/subtitulos-castellano/bajar-subtitulos-esp/releases). Si usas una
+[Releases](https://github.com/danimagan/bajar-subtitulos-esp/releases). Si usas una
 anterior, actualiza antes de informar (`npx skills update` o `git pull` en la carpeta de la
 skill).
 
@@ -16,7 +16,7 @@ skill).
 Avisa **en privado**, no en una issue pública:
 
 1. Entra en la pestaña **Security** del repositorio y pulsa **Report a vulnerability**
-   ([enlace directo](https://github.com/subtitulos-castellano/bajar-subtitulos-esp/security/advisories/new)).
+   ([enlace directo](https://github.com/danimagan/bajar-subtitulos-esp/security/advisories/new)).
 2. Explica qué ocurre, con qué versión y cómo reproducirlo. Si hace falta un archivo de
    ejemplo (un subtítulo o un vídeo manipulado), descríbelo o genéralo con un script pequeño;
    no adjuntes material con derechos de autor.
@@ -27,7 +27,7 @@ confirma el problema, se publica una versión corregida y se menciona en sus not
 ## Qué entra en el alcance
 
 - El script `bajar_subs.py` (línea de comandos) y el paquete `subtitulos/` (el núcleo, el mismo
-  que el de la app [Bajar Subtítulos ESP](https://github.com/subtitulos-castellano/bajar-subtitulos-esp-app)):
+  que el de la app [Bajar Subtítulos ESP](https://github.com/danimagan/bajar-subtitulos-esp-app)):
   lectura de pistas incrustadas en MKV/MP4, descarga, validación, limpieza, traducción y
   guardado de subtítulos.
 - La descarga del traductor para `--traducir` (`subtitulos/modelo.py`): comprobación de su
