@@ -1,15 +1,5 @@
 # bajar-subtitulos-esp
 
-> **English:** an agent skill for Claude Code, Codex and OpenCode that finds **Spanish from Spain
-> (castellano) subtitles** for English-language movies and TV shows. It checks embedded MKV/MP4
-> tracks first, then searches subtitle providers and verifies the dialect by reading the text,
-> so Latin American Spanish mislabeled as "es" is not picked. On request it can also save English
-> only (`--solo-ingles`) or translate the English subtitles into Spanish on your own computer,
-> offline (`--traducir`, with an [Opus-MT](https://github.com/Helsinki-NLP/Opus-MT) model run by
-> [CTranslate2](https://github.com/OpenNMT/CTranslate2)). It shares its core with the desktop app
-> [Bajar Subtítulos ESP](https://github.com/danimagan/bajar-subtitulos-esp-app). Install with
-> `npx skills add danimagan/bajar-subtitulos-esp -g`. Documentation below is in Spanish.
-
 Skill para agentes de programación ([Claude Code](https://claude.com/claude-code),
 [Codex](https://developers.openai.com/codex) y [OpenCode](https://opencode.ai)) que consigue
 **subtítulos en castellano (español de España)** para películas y series en inglés, con un

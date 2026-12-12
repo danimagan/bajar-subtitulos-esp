@@ -1,9 +1,5 @@
 # Política de seguridad
 
-> **English:** please report security issues privately through GitHub's
-> [private vulnerability reporting](https://github.com/danimagan/bajar-subtitulos-esp/security/advisories/new),
-> not in a public issue. Only the latest release is supported.
-
 ## Versiones con soporte
 
 Solo se corrige la última versión publicada en
