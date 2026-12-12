@@ -1,6 +1,6 @@
 ---
 name: bajar-subtitulos-esp
-description: Descarga subtítulos en castellano (español de España, no latino) para series o películas en inglés que el usuario tiene en una carpeta. Úsala cuando pida "bajar subtítulos", "subtítulos en castellano/español" para una carpeta o vídeo.
+description: Descarga subtítulos en castellano (español de España, no latino) para series o películas en inglés que el usuario tiene en una carpeta. Úsala cuando pida "bajar subtítulos", "subtítulos en castellano/español" para una carpeta o vídeo. También baja solo inglés o traduce el inglés al castellano sin conexión si lo pide.
 license: MIT
 ---
 
@@ -13,7 +13,8 @@ reproductores. Si solo hay latino, se guarda igualmente, pero el RESUMEN debe de
 que es latino (`LATINO ...`) y hay que decírselo. Si no hay ni castellano ni latino, se bajan
 subtítulos en **inglés** (primero la pista inglesa incrustada, prefiriendo SDH; si no, de los
 proveedores), y el RESUMEN lo marca como `INGLÉS ...`. Preferencia: castellano > latino >
-inglés; el script nunca sustituye un `.srt` por otro de un tipo peor (ni con `--force`).
+traducido (automático, de `--traducir` o de la app) > inglés; el script nunca sustituye un `.srt`
+por otro de un tipo peor (ni con `--force`).
 
 Argumento: la ruta de una carpeta (se busca recursivamente) o de un vídeo. Si no la da, pregúntala.
 
@@ -23,11 +24,15 @@ Esta skill sigue el formato estándar de Agent Skills y funciona igual en Claude
 y OpenCode. Todas las rutas son relativas a la carpeta personal del usuario (`~`; en
 Windows, `%USERPROFILE%`), así que funcionan en cualquier equipo sin tocar nada.
 
-- Script: `bajar_subs.py`, en la misma carpeta que este `SKILL.md`. Abajo se escribe
-  `<skill>`. Cada agente indica esa ruta al cargar la skill: Claude Code la da como
+- Script: `bajar_subs.py` (solo la línea de comandos) y el paquete `subtitulos/` (el núcleo,
+  el mismo que usa la app Bajar Subtítulos ESP), en la misma carpeta que este `SKILL.md`. Abajo
+  se escribe `<skill>`. Cada agente indica esa ruta al cargar la skill: Claude Code la da como
   "Base directory for this skill", OpenCode como directorio base de la skill y Codex con
   la ruta del `SKILL.md` en la lista de skills (quítale `/SKILL.md`).
-- Venv permanente: `~/.subtitulos-esp/venv` (con [`subliminal`](https://github.com/Diaoul/subliminal) 2.8). Si no existe, créalo:
+- Venv permanente: `~/.subtitulos-esp/venv`. `requirements.txt` trae
+  [`subliminal`](https://github.com/Diaoul/subliminal) 2.8 y, para `--traducir`,
+  [`ctranslate2`](https://github.com/OpenNMT/CTranslate2) y
+  [`sentencepiece`](https://github.com/google/sentencepiece). Si no existe, créalo:
   - Windows (PowerShell):
     `python -m venv "$HOME\.subtitulos-esp\venv"` y
     `& "$HOME\.subtitulos-esp\venv\Scripts\pip.exe" install -r "<skill>\requirements.txt"`
@@ -37,6 +42,13 @@ Windows, `%USERPROFILE%`), así que funcionan en cualquier equipo sin tocar nada
   - Linux/macOS:
     `python3 -m venv ~/.subtitulos-esp/venv` y
     `~/.subtitulos-esp/venv/bin/pip install -r "<skill>/requirements.txt"`
+
+  Si con `--traducir` el script para con `error: --traducir necesita ctranslate2 y
+  sentencepiece: ...` (venv creado antes; para antes de descargar nada), ejecuta el
+  `pip install -r "<skill>/requirements.txt"` de arriba para tu sistema y repite la orden.
+- Traductor (solo `--traducir`): la primera vez el script lo descarga solo (unos 215 MB) en
+  `~/.subtitulos-esp/modelos/traductor-en-es-1`. Es compartido con la app: si ya está, no se
+  vuelve a bajar.
 - Credenciales de opensubtitles.org y opensubtitles.com (opcionales, cada una por separado; dan
   más resultados): `~/.subtitulos-esp/credenciales.json` con
   `{"opensubtitles": {"username": "<usuario>", "password": "<contraseña>"}, "opensubtitlescom": {"username": "<usuario>", "password": "<contraseña>"}}`.
@@ -68,6 +80,17 @@ Windows, `%USERPROFILE%`), así que funcionan en cualquier equipo sin tocar nada
    en internet; por defecto 40, `0` = sin límite), `--max-descargas N` (candidatos que se
    descargan por vídeo; por defecto 5, `0` = sin límite). Las carpetas grandes pueden tardar varios
    minutos: usa un timeout de 10 min o ejecútalo en segundo plano si tu entorno lo permite.
+   **Modo**: por defecto, castellano (sin opción). Usa uno de estos solo si el usuario lo pide
+   expresamente (son excluyentes; `--solo-castellano`, `--sin-ingles` e `--ingles` no cuentan en ellos):
+   - `--solo-ingles`: guarda solo inglés como `<video>.srt`.
+   - `--traducir`: guarda el inglés traducido al castellano en el propio equipo, sin conexión,
+     como `<video>.srt`, y el inglés como `<video>.en.srt`. Úsalo si el usuario pide una
+     traducción (p. ej., no hay castellano y prefiere un traducido a latino o inglés).
+   En los dos, el inglés sale de: un `<video>.en.srt` que ya esté en inglés, la pista inglesa
+   incrustada (prefiere SDH) o los proveedores (opensubtitles.com, el último); con `--traducir`,
+   también de un `<video>.srt` que ya esté en inglés. Los dos sustituyen el `.srt` que hubiera,
+   **aunque sea castellano** (con copia en `~/.subtitulos-esp/backup`): si en la carpeta ya hay
+   castellano, avisa al usuario antes. Los límites de abajo valen igual.
    **Límites para no saturar a los proveedores**: como mucho 40 vídeos buscan en internet por
    ejecución (los que ya tienen castellano o lo traen incrustado no cuentan), se descargan como
    mucho 5 candidatos por vídeo (alternando proveedores; también al buscar inglés) y hay una pausa de 3 s entre vídeos.
@@ -84,17 +107,27 @@ Windows, `%USERPROFILE%`), así que funcionan en cualquier equipo sin tocar nada
    `CASTELLANO (incrustado)`). Si no, busca en los proveedores; si allí tampoco hay
    castellano, prefiere la pista latina incrustada (va sincronizada) a un latino de internet.
 3. El script guarda `<video>.srt` en UTF-8 junto al vídeo. Si encuentra un `.es.srt` o
-   `.en.srt` del formato antiguo y no hay `.srt`, lo renombra a `<video>.srt`.
+   `.en.srt` del formato antiguo y no hay `.srt`, lo renombra a `<video>.srt` (solo en el
+   modo castellano).
 4. Revisa el RESUMEN y díselo al usuario indicando el tipo de cada uno:
-   `CASTELLANO`, `CASTELLANO (incrustado)`, `LATINO`, `LATINO (incrustado)`, `INGLÉS`,
-   `INGLÉS (incrustado)`, `ya tenía castellano`, `LATINO (ya tenía .srt)`,
-   `INGLÉS (ya tenía .srt)`, `NO ENCONTRADO` (ni español ni inglés) o `PENDIENTE (límite)`
-   (no se buscó porque se alcanzó el límite de vídeos: dile al usuario cuántos quedan y que
-   vuelva a lanzar la skill más tarde; la siguiente ejecución sigue donde se quedó, porque se
-   salta lo que ya tiene castellano). El script detecta el
-   idioma del `.srt` que ya hay leyendo el texto: si es latino o inglés, vuelve a buscar
-   castellano en cada ejecución y lo sustituye cuando aparece (suele ser días después del
-   estreno, sobre todo en Addic7ed).
+   - Modo castellano: `CASTELLANO`, `CASTELLANO (incrustado)`, `LATINO`, `LATINO (incrustado)`,
+     `INGLÉS`, `INGLÉS (incrustado)`, `ya tenía castellano`, `LATINO (ya tenía .srt)`,
+     `TRADUCIDO (ya tenía .srt)`, `INGLÉS (ya tenía .srt)` o `NO ENCONTRADO` (ni español ni inglés).
+   - `--solo-ingles`: `INGLÉS`, `INGLÉS (incrustado)`, `INGLÉS (de .en.srt)`, `ya tenía inglés`
+     o `NO ENCONTRADO` (sin inglés).
+   - `--traducir`: `TRADUCIDO`, `TRADUCIDO (incrustado)`, `TRADUCIDO (de .en.srt)`,
+     `TRADUCIDO (de su .srt)`, `ya tenía traducido` o `NO ENCONTRADO` (sin inglés que traducir).
+     **Dile al usuario que es una traducción automática**: se entiende, pero no es tan buena
+     como un subtítulo hecho por personas.
+   - En todos: `PENDIENTE (límite)` (no se buscó porque se alcanzó el límite de vídeos: dile al
+     usuario cuántos quedan y que vuelva a lanzar la skill más tarde; la siguiente ejecución
+     sigue donde se quedó, porque se salta lo que ya tiene lo pedido).
+
+   El script detecta el idioma del `.srt` que ya hay leyendo el texto (un traducido se reconoce
+   por su primer bloque, «Subtítulos traducidos automáticamente del inglés»). En el modo
+   castellano, si es latino, traducido o inglés, vuelve a buscar castellano en cada ejecución y lo
+   sustituye cuando aparece (suele ser días después del estreno, sobre todo en Addic7ed); un
+   traducido también se sustituye por latino, pero nunca por inglés.
 5. Si el usuario dice que un subtítulo va desfasado, compara los tiempos de las mismas frases
    con otro candidato que sí cuadre y desplaza todos los tiempos lo necesario.
 
@@ -108,9 +141,14 @@ díselo al usuario. Además:
 - `descartado: tamaño anormal` es un subtítulo de más de 2 millones de caracteres: se ignora.
 - No subas esos límites ni edites el script para leer el archivo de todos modos: existen para
   que un archivo manipulado no cuelgue el script ni agote la memoria.
+- El traductor se descarga de la Release `traductor-en-es-1` del repositorio de la app y se
+  comprueba con un SHA-256 fijado en el código, con un tope de 400 MB. Si falla (`no coincide
+  con su huella SHA-256`, `demasiado grande`, `dañado`), no se guarda: díselo al usuario y no lo
+  descargues ni lo coloques por otra vía.
 - El script ya quita de los subtítulos los caracteres de control antes de guardarlos y
   muestra los nombres de terceros en una sola línea. Detalles en la sección «Seguridad» del
-  README y en `SECURITY.md`; pruebas en `tests/test_seguridad.py`.
+  README y en `SECURITY.md`; pruebas en `tests/` (`python -I tests/<archivo>.py` con el Python
+  del venv).
 
 ## Lecciones aprendidas (no repetir errores)
 
@@ -118,6 +156,11 @@ díselo al usuario. Además:
   incrustadas**, con castellano (`es-ES`, "español de España") incluido. El día del estreno no
   hay nada en internet, pero el vídeo ya lo trae. Por eso el script mira las pistas antes que
   los proveedores.
+- **Discos lentos**: extraer una pista incrustada obliga a recorrer el vídeo entero. Si, al
+  ritmo de lectura del primer segundo y medio, tardaría más de 15 s (vídeos grandes en USB, NAS
+  o carpeta de red), no se extrae y se busca en internet. La salida lo dice: `no se han extraído
+  los subtítulos incrustados del propio vídeo porque leerlo era muy lento (tardaría unos N min;
+  el límite es 15 s)` (o «los subtítulos en inglés»). Es normal; no intentes saltarte el límite.
 - **También los MP4** (pistas `tx3g`). El idioma está en `mdhd` (`spa`) y a menudo la variante
   solo aparece en el nombre de la pista (`udta/name`, p. ej. "... ES" / "... LA"), así que se
   mira el nombre: "LA"/"Latino" = latino, "ES"/"España" = castellano.

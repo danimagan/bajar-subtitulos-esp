@@ -1,1 +1,4 @@
 subliminal>=2.8
+# Para --traducir (traducción sin conexión del inglés al castellano).
+ctranslate2==4.9.1
+sentencepiece==0.2.3

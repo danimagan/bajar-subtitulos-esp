@@ -26,13 +26,20 @@ confirma el problema, se publica una versión corregida y se menciona en sus not
 
 ## Qué entra en el alcance
 
-- El script `bajar_subs.py`: lectura de pistas incrustadas en MKV/MP4, descarga, validación y
+- El script `bajar_subs.py` (línea de comandos) y el paquete `subtitulos/` (el núcleo, el mismo
+  que el de la app [Bajar Subtítulos ESP](https://github.com/subtitulos-castellano/bajar-subtitulos-esp-app)):
+  lectura de pistas incrustadas en MKV/MP4, descarga, validación, limpieza, traducción y
   guardado de subtítulos.
+- La descarga del traductor para `--traducir` (`subtitulos/modelo.py`): comprobación de su
+  SHA-256, topes de tamaño y extracción del `.zip`.
 - Las instrucciones de la skill (`SKILL.md`), incluido cómo debe tratar el agente el texto de
   terceros.
 
-Fuera del alcance: fallos de los proveedores de subtítulos, de [subliminal](https://github.com/Diaoul/subliminal) u otras
-dependencias (avisa a sus autores) y de los reproductores de vídeo.
+Fuera del alcance: fallos de los proveedores de subtítulos, de [subliminal](https://github.com/Diaoul/subliminal),
+[CTranslate2](https://github.com/OpenNMT/CTranslate2), [sentencepiece](https://github.com/google/sentencepiece)
+u otras dependencias (avisa a sus autores), la calidad de las traducciones del modelo
+[opus-mt-tc-big-en-es](https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-es) y los fallos de los
+reproductores de vídeo.
 
 Las medidas de seguridad de la skill se describen en la sección
 [Seguridad del README](README.md#seguridad).
