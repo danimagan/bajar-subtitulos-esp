@@ -168,9 +168,9 @@ díselo al usuario. Además:
   pista latina mal troceada llegó a dar españa=26 latino=11 y habría pasado por castellano.
   Las etiquetas de las pistas oficiales de las plataformas son fiables; las de las webs no.
 - **El nombre de la carpeta puede romper la búsqueda.** `scan_video` aplica guessit a la ruta
-  entera: con una carpeta tipo `<SERIE> - FULL` la serie salía como "<SERIE> FULL" y ningún
-  proveedor devolvía nada en español (todo acababa en inglés). El script ahora toma la serie
-  del nombre del archivo. Si todos salen en inglés sin candidatos en español, sospecha esto.
+  entera, y con una carpeta tipo `<SERIE> - FULL` la serie sale como "<SERIE> FULL", con la que
+  ningún proveedor devuelve nada en español. Por eso el script toma la serie del nombre del
+  archivo. Si todos salen en inglés sin candidatos en español, sospecha de un nombre así.
 - **Las etiquetas de idioma mienten.** En OpenSubtitles se han visto latinos marcados como
   "es" (castellano) y un "castellano" del E05 subido como E06. Por eso el script decide el
   dialecto leyendo el texto: castellano = `vosotros/os/vale/chaval/leches/-áis/-éis...`;
@@ -179,8 +179,8 @@ díselo al usuario. Además:
   episodio o cuyo último tiempo no encaja con la duración del vídeo.
 - **Cómo elige entre varios castellanos**: 1) sincronía (`sincronía=` en la salida: mismo
   archivo por hash o mismo release por grupo/plataforma/fps), 2) más señales de castellano
-  (`españa=`), 3) puntuación de [subliminal](https://github.com/Diaoul/subliminal). La puntuación ya no manda: un +2 por coincidir en
-  resolución y códec ganaba a un candidato con 5 veces más señales de castellano.
+  (`españa=`), 3) puntuación de [subliminal](https://github.com/Diaoul/subliminal). La puntuación solo desempata: un +2 por coincidir en
+  resolución y códec no puede ganar a un candidato con muchas más señales de castellano.
 - **Addic7ed** es la mejor fuente de castellano para series y funciona sin cuenta
   (ofrece dos versiones en español; la de castellano suele ser `updated/4/...`).
 - **opensubtitles.org** (proveedor `opensubtitles` en [subliminal](https://github.com/Diaoul/subliminal)) se usa como los demás.
@@ -192,8 +192,8 @@ díselo al usuario. Además:
   o no acepta la cuenta, "no deja descargar": a partir de ahí no se le pide nada más en esa
   ejecución. Es normal; no hace falta repetir la búsqueda hasta el día siguiente.
 - **Subtitulamos** (web española) no tiene todo el catálogo.
-- **Podnapisi y TVsubtitles se quitaron** (2026): el dominio de Podnapisi dejó de resolver y
-  la búsqueda de TVsubtitles responde 403 a programas; además, ambos solían dar latino. Si
+- **Podnapisi y TVsubtitles no se usan**: el dominio de Podnapisi no resuelve, la búsqueda de
+  TVsubtitles responde 403 a programas y ambos solían dar latino. Si
   algún proveedor falla siempre, compruébalo aparte (DNS, código HTTP) antes de tocar el
   script; no intentes saltarte un bloqueo (cambiar user agent, etc.).
 - El aviso "Provider opensubtitles improperly terminated" es inofensivo (falla el cierre
